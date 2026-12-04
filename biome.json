@@ -26,6 +26,15 @@
 				"noStaticElementInteractions": "warn",
 				"noLabelWithoutControl": "warn"
 			},
+			"correctness": {
+				"useExhaustiveDependencies": "warn"
+			},
+			"suspicious": {
+				"noArrayIndexKey": "warn"
+			},
+			"security": {
+				"noDangerouslySetInnerHtml": "warn"
+			},
 			"style": {
 				"noDescendingSpecificity": "warn"
 			},
