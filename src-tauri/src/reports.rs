@@ -2,6 +2,20 @@
 
 use std::path::{Path, PathBuf};
 
+/// The **Reports directory**: the explicit setting if non-blank, else
+/// `~/Documents/Personal Aierbaer/Reports`, else `fallback()` (no `$HOME`).
+pub fn resolve_dir(given: Option<&str>, fallback: impl FnOnce() -> PathBuf) -> PathBuf {
+    if let Some(d) = given {
+        if !d.trim().is_empty() {
+            return PathBuf::from(d);
+        }
+    }
+    match std::env::var("HOME") {
+        Ok(home) => PathBuf::from(home).join("Documents/Personal Aierbaer/Reports"),
+        Err(_) => fallback(),
+    }
+}
+
 fn parse(name: &str) -> Option<(String, String)> {
     // <date:10>-clickup-<id>.md
     let rest = name.strip_suffix(".md")?;
@@ -147,4 +161,21 @@ pub async fn remove_resolution(path: &Path) -> std::io::Result<()> {
         None => content,
     };
     tokio::fs::write(path, base).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn explicit_dir_wins() {
+        let p = resolve_dir(Some("/tmp/x"), || PathBuf::from("/fb"));
+        assert_eq!(p, PathBuf::from("/tmp/x"));
+    }
+
+    #[test]
+    fn blank_dir_is_ignored() {
+        let p = resolve_dir(Some("  "), || PathBuf::from("/fb"));
+        assert_ne!(p, PathBuf::from("  "));
+    }
 }
