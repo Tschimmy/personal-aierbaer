@@ -149,15 +149,9 @@ fn save_settings(app: &AppHandle, s: &ApiSettings) {
 }
 
 fn resolve_reports_dir(cfg: &RuntimeConfig) -> PathBuf {
-    if let Some(d) = &cfg.reports_dir {
-        if !d.trim().is_empty() {
-            return PathBuf::from(d);
-        }
-    }
-    if let Ok(home) = std::env::var("HOME") {
-        return PathBuf::from(home).join("Documents/Personal Aierbaer/Reports");
-    }
-    std::env::temp_dir().join("aierbaer-reports")
+    reports::resolve_dir(cfg.reports_dir.as_deref(), || {
+        std::env::temp_dir().join("aierbaer-reports")
+    })
 }
 
 fn clickup_config(cfg: &RuntimeConfig) -> clickup::ClickUpConfig {

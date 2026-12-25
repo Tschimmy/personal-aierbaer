@@ -12,21 +12,15 @@ use clickup::{ClickUpConfig, ClickUpTask, ClickUpTaskDetail};
 use std::path::PathBuf;
 use tauri::{AppHandle, Emitter, Manager};
 
-/// Where solve reports live. Priority: explicit setting → ~/Documents/Personal
-/// Aierbaer/Reports → app data dir. P3 will swap for a shared git repo.
+/// Where solve reports live. See `reports::resolve_dir`; the app data dir is the
+/// last resort. P3 will swap for a shared git repo.
 fn resolve_reports_dir(app: &AppHandle, given: Option<String>) -> PathBuf {
-    if let Some(d) = given {
-        if !d.trim().is_empty() {
-            return PathBuf::from(d);
-        }
-    }
-    if let Ok(home) = std::env::var("HOME") {
-        return PathBuf::from(home).join("Documents/Personal Aierbaer/Reports");
-    }
-    app.path()
-        .app_data_dir()
-        .map(|d| d.join("reports"))
-        .unwrap_or_else(|_| std::env::temp_dir().join("aierbaer-reports"))
+    reports::resolve_dir(given.as_deref(), || {
+        app.path()
+            .app_data_dir()
+            .map(|d| d.join("reports"))
+            .unwrap_or_else(|_| std::env::temp_dir().join("aierbaer-reports"))
+    })
 }
 
 #[tauri::command]
