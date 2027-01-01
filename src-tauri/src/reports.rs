@@ -54,22 +54,6 @@ pub async fn find_report(dir: &Path, task_id: &str) -> Option<PathBuf> {
     best.map(|(_, p)| p)
 }
 
-/// All task ids that currently have a report on disk.
-pub async fn list_ids(dir: &Path) -> Vec<String> {
-    let mut ids = Vec::new();
-    if let Ok(mut rd) = tokio::fs::read_dir(dir).await {
-        while let Ok(Some(e)) = rd.next_entry().await {
-            let name = e.file_name().to_string_lossy().to_string();
-            if let Some((_, id)) = parse(&name) {
-                if !ids.contains(&id) {
-                    ids.push(id);
-                }
-            }
-        }
-    }
-    ids
-}
-
 /// Insert or replace a `## Resolution` section at the end of a report file.
 pub async fn upsert_resolution(
     path: &Path,

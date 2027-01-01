@@ -70,16 +70,6 @@ async fn read_report_for(
     }
 }
 
-/// Task ids that currently have a report on disk (for inbox badges).
-#[tauri::command]
-async fn list_report_ids(
-    app: AppHandle,
-    reports_dir: Option<String>,
-) -> Result<Vec<String>, String> {
-    let dir = resolve_reports_dir(&app, reports_dir);
-    Ok(reports::list_ids(&dir).await)
-}
-
 /// Per-task report metadata (resolved flag + chosen option) for the inbox.
 #[tauri::command]
 async fn list_reports_meta(
@@ -133,14 +123,6 @@ async fn delete_report(
 ) -> Result<(), String> {
     let dir = resolve_reports_dir(&app, reports_dir);
     reports::remove_reports(&dir, &task_id).await.map_err(|e| e.to_string())
-}
-
-/// Read a report markdown file (for the report view).
-#[tauri::command]
-async fn read_report(path: String) -> Result<String, String> {
-    tokio::fs::read_to_string(&path)
-        .await
-        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -293,7 +275,6 @@ pub fn run() {
             fetch_tasks,
             fetch_task_detail,
             solve_task,
-            read_report,
             check_claude,
             check_skill,
             open_terminal,
@@ -307,7 +288,6 @@ pub fn run() {
             fetch_teams,
             fetch_owner_options,
             read_report_for,
-            list_report_ids,
             list_reports_meta,
             save_resolution,
             delete_resolution,

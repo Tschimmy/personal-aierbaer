@@ -54,11 +54,6 @@ export function readReportFor(taskId: string, reportsDir?: string): Promise<stri
   return invoke("read_report_for", { taskId, reportsDir });
 }
 
-/** Task ids that already have a report on disk. */
-export function listReportIds(reportsDir?: string): Promise<string[]> {
-  return invoke("list_report_ids", { reportsDir });
-}
-
 export interface ReportMeta {
   id: string;
   resolved: boolean;
@@ -232,10 +227,6 @@ export function currentRuntimeConfig(): RuntimeConfig | null {
     repo: loadRepo() || null,
     reports_dir: loadReportsDir() || null,
   };
-}
-
-export function readReport(path: string): Promise<string> {
-  return invoke("read_report", { path });
 }
 
 export interface ClaudeStatus {
